@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.spec
+reports/
+config.json
+1_원본/
+2_마스킹/
+3_언마스킹/
+_키_공유금지/
+*.map.json
+
+# 비공개 — 로컬에만 두고 공개 repo엔 안 올림
+계획서.md
+이용약관_면책.md
+mcp_server.py
+demo_mcp.py

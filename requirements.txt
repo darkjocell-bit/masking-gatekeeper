@@ -1,0 +1,7 @@
+# 엔진(engine.py)·테스트·데모는 표준 라이브러리만 — 설치 불필요.
+
+# 화면 프로그램(app.py)에 필요:
+customtkinter>=5.2
+
+# EXE 빌드 시(빌드 PC에서만):
+# pyinstaller

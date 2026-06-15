@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터 마스킹 게이트키퍼 — 어떻게 안전한가</title>
+<style>
+  :root{
+    --safe:#1f9d55; --safe-bg:#e9f8ef; --safe-line:#bfe8cf;
+    --ext-bg:#f2f3f5; --ext-line:#e1e3e7;
+    --blue:#2d6cdf; --ink:#1b1f24; --mut:#6b7280; --warn:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; padding:36px 16px; color:var(--ink);
+    font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
+    background:#fafbfc; line-height:1.55}
+  .wrap{max-width:960px; margin:0 auto}
+  .hero{text-align:center; margin-bottom:18px}
+  .badge{display:inline-block; background:var(--safe-bg); color:var(--safe);
+    border:1px solid var(--safe-line); border-radius:999px; padding:5px 14px;
+    font-size:13px; font-weight:700; margin-bottom:12px}
+  .hero h1{font-size:28px; margin:0 0 6px}
+  .hero p{font-size:16px; color:var(--mut); margin:0}
+
+  /* ===== 애니메이션 무대 ===== */
+  .stage{position:relative; height:400px; margin:18px 0 8px; border-radius:18px;
+    overflow:hidden; background:linear-gradient(90deg,#eef7f0 0 50%,#f4f5f7 50% 100%)}
+  .zone-label{position:absolute; top:10px; font-size:13px; font-weight:800; letter-spacing:.3px}
+  .zl-pc{left:16px; color:var(--safe)}
+  .zl-ai{right:16px; color:#7a818c}
+  .wall{position:absolute; left:50%; top:0; bottom:0; width:0; transform:translateX(-50%);
+    border-left:3px dashed #c7ccd3}
+  .seal{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:48px; height:48px; border-radius:999px; background:#fff; border:2px solid #c7ccd3;
+    display:flex; align-items:center; justify-content:center; font-size:22px; z-index:5}
+
+  /* 칸 라벨(원본/언마스킹/AI/마스킹 보관) */
+  .slot{position:absolute; font-size:12px; color:var(--mut); font-weight:700}
+  .slot small{display:block; font-weight:400; color:#9aa0a8}
+  .s-origin{left:18px; top:46px}
+  .s-report{left:18px; top:300px}
+  .s-ai{right:24px; top:60px; text-align:right; color:#7a818c}
+  .s-shelf{left:18px; top:188px}
+  .shelf{position:absolute; left:18px; top:210px; display:flex; gap:6px}
+  .chip{width:46px; height:24px; border-radius:6px; background:#fff; border:1px solid #e2e5e9;
+    overflow:hidden; position:relative}
+  .chip::after{content:""; position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(0deg,#cfd4da 0 3px,#eef0f3 3px 6px),
+      repeating-linear-gradient(90deg,#0000 0 3px,#ffffff55 3px 6px)}
+
+  /* 흐르는 데이터 카드 */
+  .card{position:absolute; left:4%; top:11%; min-width:178px; padding:10px 12px;
+    background:#fff; border-radius:11px; border:1px solid #e3e6ea;
+    box-shadow:0 4px 14px rgba(20,30,50,.12); z-index:8;
+    transition:left 1.15s ease, top 1.15s ease}
+  .card .tag{display:inline-block; font-size:11px; font-weight:800; padding:2px 8px;
+    border-radius:999px; background:#eaf1ff; color:var(--blue); margin-bottom:6px}
+  .card.masked .tag{background:#efeff1; color:#7a818c}
+  .val{position:relative; font-size:15px; font-weight:700; white-space:nowrap;
+    transition:filter .55s ease}
+  /* 모자이크 효과 */
+  .val.mosaic{filter:blur(4.5px)}
+  .val .mz{position:absolute; inset:-3px -4px; opacity:0; transition:opacity .5s ease;
+    background:
+      repeating-linear-gradient(0deg,#9aa0a8 0 4px,#c8ccd2 4px 8px),
+      repeating-linear-gradient(90deg,#0000 0 4px,#ffffff44 4px 8px);
+    border-radius:5px}
+  .val.mosaic .mz{opacity:.92}
+  .think{position:absolute; right:90px; top:150px; font-size:13px; color:#7a818c;
+    opacity:0; transition:opacity .4s}
+  .think.on{opacity:1}
+  .dot{display:inline-block; width:6px;height:6px;border-radius:50%;background:#aab0b8;margin-left:2px;
+    animation:bl 1s infinite}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+  .narr{position:absolute; left:0; right:0; bottom:12px; text-align:center; font-size:14px;
+    color:#3c424a; font-weight:700}
+  .replay{position:absolute; right:14px; bottom:12px; font-size:12px; border:1px solid #d6dadf;
+    background:#fff; border-radius:8px; padding:5px 10px; cursor:pointer}
+
+  /* ===== 3 핵심 ===== */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:22px 0}
+  .feat{background:#fff; border:1px solid #ebedf0; border-radius:16px; padding:18px}
+  .feat .ic{font-size:28px}.feat h3{margin:8px 0 5px; font-size:16px}
+  .feat p{margin:0; font-size:13.5px; color:#3c424a}
+  .foot{font-size:12.5px; color:var(--mut); text-align:center; line-height:1.7;
+    border-top:1px solid #eceef1; padding-top:14px}
+  .foot b{color:#4b5158}
+  @media(max-width:780px){.cards{grid-template-columns:1fr}.stage{height:440px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="badge">진짜 데이터는 내 PC 밖으로 안 나갑니다</div>
+    <h1>데이터 마스킹 게이트키퍼</h1>
+    <p>밖으로 나갈 땐 모자이크, 돌아오면 원래대로 — 흐름을 눈으로 보세요.</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="zone-label zl-pc">🖥️ 내 PC (안전 구역)</div>
+    <div class="zone-label zl-ai">🤖 외부 AI</div>
+    <div class="wall"></div>
+    <div class="seal">🔒</div>
+
+    <div class="slot s-origin">1_원본<small>진짜 데이터</small></div>
+    <div class="slot s-report">3_언마스킹<small>진짜 이름 보고서</small></div>
+    <div class="slot s-ai">분석 (가짜만 봄)</div>
+    <div class="slot s-shelf">2_마스킹 (모자이크 보관)</div>
+    <div class="shelf" id="shelf"></div>
+
+    <div class="think" id="think">AI 분석 중<span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+    <div class="card" id="card">
+      <span class="tag" id="tag">원본</span>
+      <div class="val" id="val"><span id="valtext">가람상사 · 12,500,000</span><span class="mz"></span></div>
+    </div>
+
+    <div class="narr" id="narr">① 내 PC 안에서는 진짜 데이터</div>
+    <button class="replay" id="replay">▶ 다시</button>
+  </div>
+
+  <div class="cards">
+    <div class="feat"><div class="ic">🗄️</div><h3>저장소가 분리돼 있다</h3>
+      <p>원본·복원 키·결과가 서로 다른 폴더에. 진짜 데이터와 키는 내 PC에만 남습니다.</p></div>
+    <div class="feat"><div class="ic">🚧</div><h3>실제 자료는 경계를 못 넘는다</h3>
+      <p>밖으로 나가는 건 <b>질문 + 모자이크 데이터</b>뿐. 진짜 이름·금액은 경계를 넘지 않습니다.</p></div>
+    <div class="feat"><div class="ic">🎲</div><h3>할 때마다 다르게 마스킹</h3>
+      <p>실행할 때마다 새 난수로 모자이크가 바뀝니다. 고정 패턴이 없어 역추적이 어렵습니다.</p></div>
+  </div>
+
+  <div class="foot">
+    <b>흐름:</b> ① 원본 → ② 마스킹(모자이크 + 보관) → 🔒 경계 → AI 분석 → 🔒 경계 → ③ 언마스킹(내 PC에서 복원)<br>
+    마스킹은 완벽한 익명화·보안 인증이 아닙니다. 특이한 패턴은 추론될 수 있으니 민감 데이터는 신중히 사용하세요.
+  </div>
+
+</div>
+
+<script>
+const rows = [
+  {real:"가람상사 · 12,500,000", ans:"가람상사 · 매출 1위"},
+  {real:"나래물산 · 8,300,000",  ans:"나래물산 · 마진 최고"},
+  {real:"다온유통 · 15,400,000", ans:"다온유통 · 성장 1위"},
+];
+const card=document.getElementById('card'), val=document.getElementById('val'),
+      valtext=document.getElementById('valtext'), tag=document.getElementById('tag'),
+      narr=document.getElementById('narr'), think=document.getElementById('think'),
+      shelf=document.getElementById('shelf');
+let i=0, running=true;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function at(left,top){card.style.left=left; card.style.top=top;}
+function mask(on){ val.classList.toggle('mosaic',on); card.classList.toggle('masked',on); }
+function addShelfChip(){
+  const c=document.createElement('div'); c.className='chip'; shelf.appendChild(c);
+  while(shelf.children.length>4) shelf.removeChild(shelf.firstChild);
+}
+
+async function cycle(){
+  const row=rows[i%rows.length];
+  // ① 원본 (내 PC, 진짜)
+  card.style.transition='none'; at('3%','11%'); mask(false);
+  tag.textContent='원본'; valtext.textContent=row.real;
+  narr.textContent='① 내 PC 안에서는 진짜 데이터';
+  await sleep(60); card.style.transition='left 1.15s ease, top 1.15s ease';
+  await sleep(900);
+
+  // ② 마스킹 게이트로 이동
+  narr.textContent='② 마스킹 — 밖으로 나가기 직전 모자이크';
+  at('33%','11%'); await sleep(1150);
+  // 모자이크 적용 + 보관
+  mask(true); tag.textContent='모자이크'; addShelfChip(); await sleep(700);
+
+  // ③ 경계 넘어 AI로 (모자이크 상태)
+  narr.textContent='③ 경계(🔒)를 넘는 건 모자이크뿐 — 진짜는 안 넘어감';
+  at('62%','15%'); await sleep(1150);
+
+  // ④ AI 분석
+  think.classList.add('on'); narr.textContent='④ AI는 모자이크만 보고 분석';
+  await sleep(1300); valtext.textContent=row.ans.replace(/·.*/,'· ▦▦▦'); await sleep(500);
+  think.classList.remove('on');
+
+  // ⑤ 돌아오는 길 (아래 레인, 아직 모자이크)
+  narr.textContent='⑤ 답(모자이크)이 내 PC로 돌아옵니다';
+  at('33%','72%'); await sleep(1150);
+
+  // ⑥ 언마스킹 — 모자이크 풀림
+  narr.textContent='⑥ 언마스킹 — 내 PC에서 모자이크가 풀려 진짜 이름으로';
+  tag.textContent='언마스킹'; valtext.textContent=row.ans; mask(false); await sleep(700);
+  at('3%','72%'); await sleep(1150);
+
+  narr.textContent='✓ 진짜 데이터는 한 번도 PC 밖으로 안 나갔습니다';
+  await sleep(1400);
+  i++;
+}
+
+async function loop(){ while(running){ await cycle(); } }
+document.getElementById('replay').onclick=()=>{ i=0; shelf.innerHTML=''; };
+loop();
+</script>
+</body>
+</html>

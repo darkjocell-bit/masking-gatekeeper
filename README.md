@@ -2,6 +2,10 @@
 
 **Use an LLM on sensitive spreadsheets — without the real data ever leaving your PC.**
 
+<p align="center">
+  <img src="demo.svg" alt="real data → mask → AI → un-mask, all without the real values leaving your PC" width="100%">
+</p>
+
 Mask the names and numbers in a CSV, send **only the masked version** to an AI (Claude, ChatGPT…),
 then **un‑mask the answer locally on your own machine**. The real values and the restore keys
 never cross the boundary to the AI.

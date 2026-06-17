@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR','Segoe UI',sans-serif">
+<defs>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+    <feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#1b2a4a" flood-opacity="0.16"/>
+  </filter>
+  <style>
+    @keyframes travel{
+      0%{transform:translate(40px,104px)}
+      12%{transform:translate(40px,104px)}
+      22%{transform:translate(300px,104px)}
+      30%{transform:translate(300px,104px)}
+      42%{transform:translate(720px,124px)}
+      58%{transform:translate(720px,124px)}
+      70%{transform:translate(300px,308px)}
+      80%{transform:translate(300px,308px)}
+      90%{transform:translate(40px,308px)}
+      100%{transform:translate(40px,308px)}
+    }
+    @keyframes fReal{0%{opacity:1}22%{opacity:1}27%{opacity:0}100%{opacity:0}}
+    @keyframes fMask{0%{opacity:0}27%{opacity:0}30%{opacity:1}46%{opacity:1}50%{opacity:0}100%{opacity:0}}
+    @keyframes fMaskAns{0%{opacity:0}50%{opacity:0}54%{opacity:1}80%{opacity:1}84%{opacity:0}100%{opacity:0}}
+    @keyframes fRealAns{0%{opacity:0}81%{opacity:0}85%{opacity:1}100%{opacity:1}}
+    @keyframes pBlue{0%{opacity:1}22%{opacity:1}27%{opacity:0}100%{opacity:0}}
+    @keyframes pGrey{0%{opacity:0}27%{opacity:0}30%{opacity:1}80%{opacity:1}84%{opacity:0}100%{opacity:0}}
+    @keyframes pGreen{0%{opacity:0}81%{opacity:0}85%{opacity:1}100%{opacity:1}}
+    @keyframes nA{0%{opacity:1}20%{opacity:1}24%{opacity:0}100%{opacity:0}}
+    @keyframes nB{0%{opacity:0}26%{opacity:0}30%{opacity:1}47%{opacity:1}51%{opacity:0}100%{opacity:0}}
+    @keyframes nC{0%{opacity:0}51%{opacity:0}55%{opacity:1}78%{opacity:1}82%{opacity:0}100%{opacity:0}}
+    @keyframes nD{0%{opacity:0}82%{opacity:0}86%{opacity:1}100%{opacity:1}}
+    @keyframes showDots{0%{opacity:0}42%{opacity:0}45%{opacity:1}53%{opacity:1}56%{opacity:0}100%{opacity:0}}
+    @keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+    @keyframes showChip{0%{opacity:0}27%{opacity:0}30%{opacity:1}100%{opacity:1}}
+    @keyframes sealPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+    #card{animation:travel 10s ease-in-out infinite}
+    .t-real{animation:fReal 10s ease infinite}
+    .t-mask{animation:fMask 10s ease infinite}
+    .t-maskans{animation:fMaskAns 10s ease infinite}
+    .t-realans{animation:fRealAns 10s ease infinite}
+    .p-blue{animation:pBlue 10s ease infinite}
+    .p-grey{animation:pGrey 10s ease infinite}
+    .p-green{animation:pGreen 10s ease infinite}
+    .nA{animation:nA 10s ease infinite}
+    .nB{animation:nB 10s ease infinite}
+    .nC{animation:nC 10s ease infinite}
+    .nD{animation:nD 10s ease infinite}
+    .dots{animation:showDots 10s linear infinite}
+    .dot{animation:pulse 1.2s ease-in-out infinite}
+    .dot.d2{animation-delay:.2s}
+    .dot.d3{animation-delay:.4s}
+    .chip{animation:showChip 10s linear infinite}
+    .seal{animation:sealPulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+    .mono{font-family:'Consolas','SF Mono','Menlo',monospace}
+  </style>
+</defs>
+
+  <!-- background zones -->
+  <rect x="0" y="0" width="600" height="480" fill="#e9f8ef"/>
+  <rect x="600" y="0" width="600" height="480" fill="#f2f3f5"/>
+
+  <!-- zone labels -->
+  <text x="24" y="38" font-size="16" font-weight="800" fill="#1f9d55">🖥  내 PC · 안전 구역</text>
+  <text x="1176" y="38" font-size="16" font-weight="800" fill="#7a818c" text-anchor="end">외부 AI  🤖</text>
+  <text x="600" y="38" font-size="14" font-weight="700" fill="#9aa0a8" text-anchor="middle">밖으로 나갈 땐 모자이크 · 돌아오면 원래대로</text>
+
+  <!-- small slot captions -->
+  <text x="40" y="92" font-size="12" font-weight="700" fill="#8a9098">1_원본</text>
+  <text x="40" y="304" font-size="12" font-weight="700" fill="#8a9098">3_언마스킹 · 진짜 이름 보고서</text>
+  <text x="1176" y="92" font-size="12" font-weight="700" fill="#9aa0a8" text-anchor="end">분석 (가짜 코드만 봄)</text>
+
+  <!-- stored masked chip on PC side -->
+  <g class="chip">
+    <rect x="40" y="232" width="150" height="34" rx="8" fill="#ffffff" stroke="#e2e5e9"/>
+    <rect x="52" y="244" width="40" height="11" rx="2" fill="#cfd4da"/>
+    <rect x="52" y="258" width="26" height="4" rx="2" fill="#dfe3e8"/>
+    <text x="104" y="253" font-size="11" font-weight="700" fill="#8a9098">2_마스킹</text>
+  </g>
+
+  <!-- wall + seal -->
+  <line x1="600" y1="20" x2="600" y2="460" stroke="#c7ccd3" stroke-width="3" stroke-dasharray="8 7"/>
+  <g class="seal">
+    <circle cx="600" cy="240" r="27" fill="#ffffff" stroke="#c7ccd3" stroke-width="2"/>
+    <text x="600" y="249" font-size="24" text-anchor="middle">🔒</text>
+  </g>
+
+  <!-- AI thinking dots -->
+  <g class="dots">
+    <circle class="dot" cx="836" cy="214" r="5" fill="#9aa0a8"/>
+    <circle class="dot d2" cx="853" cy="214" r="5" fill="#9aa0a8"/>
+    <circle class="dot d3" cx="870" cy="214" r="5" fill="#9aa0a8"/>
+  </g>
+
+  <!-- the travelling data card -->
+  <g id="card">
+    <rect x="0" y="0" width="260" height="92" rx="14" fill="#ffffff" stroke="#e3e6ea" filter="url(#sh)"/>
+    <!-- pills -->
+    <g class="p-blue">
+      <rect x="86" y="13" width="88" height="24" rx="12" fill="#eaf1ff"/>
+      <text x="130" y="30" font-size="12" font-weight="800" fill="#2d6cdf" text-anchor="middle">원본</text>
+    </g>
+    <g class="p-grey">
+      <rect x="86" y="13" width="88" height="24" rx="12" fill="#ececef"/>
+      <text x="130" y="30" font-size="12" font-weight="800" fill="#7a818c" text-anchor="middle">가짜 코드</text>
+    </g>
+    <g class="p-green">
+      <rect x="86" y="13" width="88" height="24" rx="12" fill="#e9f8ef"/>
+      <text x="130" y="30" font-size="12" font-weight="800" fill="#1f9d55" text-anchor="middle">복원</text>
+    </g>
+    <!-- value (crossfading layers) -->
+    <text class="t-real" x="130" y="66" font-size="21" font-weight="700" fill="#1b1f24" text-anchor="middle">가람상사 · 12,500,000</text>
+    <text class="t-mask mono" x="130" y="66" font-size="21" font-weight="700" fill="#7a818c" text-anchor="middle">A3F9·K7 · 4,831</text>
+    <text class="t-maskans mono" x="130" y="66" font-size="21" font-weight="700" fill="#7a818c" text-anchor="middle">A3F9·K7 · 1위</text>
+    <text class="t-realans" x="130" y="66" font-size="21" font-weight="700" fill="#1f9d55" text-anchor="middle">가람상사 · 매출 1위</text>
+  </g>
+
+  <!-- narration -->
+  <g text-anchor="middle" font-size="17" font-weight="700">
+    <text class="nA" x="600" y="452" fill="#3c424a">① 내 PC 안에선 진짜 데이터</text>
+    <text class="nB" x="600" y="452" fill="#3c424a">② 밖으로 나갈 땐 모자이크만 — 진짜는 경계를 못 넘어요</text>
+    <text class="nC" x="600" y="452" fill="#3c424a">③ AI는 가짜 코드만 보고 분석</text>
+    <text class="nD" x="600" y="452" fill="#1f9d55">④ 내 PC에서 다시 진짜로 복원 ✓ 데이터는 한 번도 안 나갔어요</text>
+  </g>
+</svg>
